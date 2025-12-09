@@ -29,15 +29,15 @@ fun CardNote(
 ) {
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp), // Elevación sutil
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         modifier = Modifier
-            .fillMaxWidth() // Ocupa su celda en el grid
-            .height(160.dp) // Altura fija para uniformidad
+            .fillMaxWidth()
+            .height(170.dp) // Altura fija para que la cuadrícula se vea ordenada
             .clickable { onClick() }
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
 
-            // 1. Título
+            // Título (1 línea máximo)
             Text(
                 text = item.title,
                 fontWeight = FontWeight.Bold,
@@ -49,7 +49,7 @@ fun CardNote(
 
             Spacer(modifier = Modifier.height(4.dp))
 
-            // 2. Fecha de Vencimiento (destacada si existe)
+            // Fecha Vencimiento
             if (item.dueDate.isNotEmpty()) {
                 Text(
                     text = item.dueDate,
@@ -60,7 +60,7 @@ fun CardNote(
                 Spacer(modifier = Modifier.height(4.dp))
             }
 
-            // 3. Categoría (Badge pequeño)
+            // Categoría (Badge)
             Box(
                 modifier = Modifier
                     .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f), RoundedCornerShape(4.dp))
@@ -75,13 +75,13 @@ fun CardNote(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // 4. Descripción (Descripción truncada)
+            // Descripción (Resumen de 3 líneas)
             Text(
                 text = item.note,
                 fontSize = 12.sp,
                 color = Color.Gray,
-                maxLines = 3, // Solo muestra 3 líneas
-                overflow = TextOverflow.Ellipsis, // Pone "..." al final
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
                 lineHeight = 14.sp
             )
         }

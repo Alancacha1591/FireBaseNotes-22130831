@@ -44,11 +44,9 @@ import java.util.Calendar
 fun AddNoteView(navController: NavController, notesVM: NotesViewModel) {
     var title by remember { mutableStateOf("") }
     var note by remember { mutableStateOf("") }
-
     var category by remember { mutableStateOf("Trabajo") }
     var expanded by remember { mutableStateOf(false) }
     val categories = listOf("Trabajo", "Personal", "Estudio", "Ideas", "Otros")
-
     var dueDate by remember { mutableStateOf("") }
     val context = LocalContext.current
     val calendar = Calendar.getInstance()
@@ -68,8 +66,11 @@ fun AddNoteView(navController: NavController, notesVM: NotesViewModel) {
             TopAppBar(
                 title = { Text(text = "Nueva Nota") },
                 navigationIcon = {
-                    IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(imageVector = Icons.Default.ArrowBack, contentDescription = "")
+                    IconButton(onClick = {
+                        // Esta acción regresa a la pantalla anterior (Home)
+                        navController.popBackStack()
+                    }) {
+                        Icon(imageVector = Icons.Default.ArrowBack, contentDescription = "Volver")
                     }
                 },
                 actions = {
@@ -101,7 +102,6 @@ fun AddNoteView(navController: NavController, notesVM: NotesViewModel) {
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            // Selector de Categoría
             Box(modifier = Modifier.fillMaxWidth()) {
                 OutlinedTextField(
                     value = category,
@@ -131,7 +131,6 @@ fun AddNoteView(navController: NavController, notesVM: NotesViewModel) {
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            // Selector de Fecha
             OutlinedTextField(
                 value = dueDate,
                 onValueChange = { },

@@ -8,21 +8,22 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.ktx.auth
-import com.google.firebase.firestore.ktx.firestore // Importante para guardar el usuario
+import com.google.firebase.firestore.ktx.firestore
 import com.google.firebase.ktx.Firebase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.tasks.await // Importante para las corrutinas
+import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withContext // <--- IMPORTANTE
 
 class LoginViewModel : ViewModel() {
 
     private val auth: FirebaseAuth = Firebase.auth
-    private val firestore = Firebase.firestore // Instancia de Firestore
+    private val firestore = Firebase.firestore
 
     var showAlert by mutableStateOf(false)
         private set
 
-    // Función Login (Mantenemos igual)
+    // Función Login Corregida
     fun login(email: String, pass: String, onSuccess: () -> Unit) {
         if (email.isBlank() || pass.isBlank()) {
             showAlert = true
@@ -31,16 +32,21 @@ class LoginViewModel : ViewModel() {
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 auth.signInWithEmailAndPassword(email, pass).await()
-                onSuccess()
+                // Volvemos al Hilo Principal para navegar
+                withContext(Dispatchers.Main) {
+                    onSuccess()
+                }
             } catch (e: Exception) {
                 Log.d("LOGIN ERROR", "Error: ${e.message}")
-                showAlert = true
+                // Volvemos al Main para mostrar la alerta visual
+                withContext(Dispatchers.Main) {
+                    showAlert = true
+                }
             }
         }
     }
 
-    // --- FUNCIÓN CORREGIDA ---
-    // Ahora recibe 'userName' como tercer parámetro
+    // Función Registro Corregida
     fun register(email: String, pass: String, userName: String, onSuccess: () -> Unit) {
         if (email.isBlank() || pass.isBlank() || userName.isBlank()) {
             showAlert = true
@@ -48,36 +54,31 @@ class LoginViewModel : ViewModel() {
         }
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                // 1. Crear usuario en Auth
                 val result = auth.createUserWithEmailAndPassword(email, pass).await()
-
                 if (result.user != null) {
-                    // 2. Guardar el nombre de usuario en Firestore
                     val userMap = hashMapOf(
                         "userId" to result.user!!.uid,
                         "email" to email,
                         "username" to userName
                     )
-
                     firestore.collection("Users")
                         .document(result.user!!.uid)
                         .set(userMap)
-                        .addOnSuccessListener {
-                            onSuccess()
-                        }
-                        .addOnFailureListener {
-                            // Si falla guardar en Firestore, igual permitimos pasar o manejamos el error
-                            onSuccess()
-                        }
+                        .await()
+
+                    withContext(Dispatchers.Main) {
+                        onSuccess()
+                    }
                 }
             } catch (e: Exception) {
                 Log.d("REGISTER ERROR", "Error: ${e.message}")
-                showAlert = true
+                withContext(Dispatchers.Main) {
+                    showAlert = true
+                }
             }
         }
     }
 
-    // Función Recuperar Contraseña
     fun resetPassword(email: String, onSuccess: () -> Unit, onError: () -> Unit) {
         if (email.isBlank()) {
             onError()

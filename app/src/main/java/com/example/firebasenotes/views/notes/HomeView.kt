@@ -39,7 +39,9 @@ import com.example.firebasenotes.viewModels.NotesViewModel
 @Composable
 fun HomeView(navController: NavController, notesVM: NotesViewModel){
 
-    LaunchedEffect(Unit){ notesVM.fetchNotes() }
+    LaunchedEffect(Unit){
+        notesVM.fetchNotes()
+    }
 
     Scaffold(
         topBar = {
@@ -48,13 +50,17 @@ fun HomeView(navController: NavController, notesVM: NotesViewModel){
                 navigationIcon = {
                     IconButton(onClick = {
                         notesVM.signOut()
-                        navController.popBackStack()
+                        navController.navigate("Login") {
+                            popUpTo("Home") { inclusive = true }
+                        }
                     }) {
                         Icon(imageVector = Icons.Default.ExitToApp, contentDescription = "Salir")
                     }
                 },
                 actions = {
-                    IconButton(onClick = { navController.navigate("AddNoteView") }) {
+                    IconButton(onClick = {
+                        navController.navigate("AddNoteView")
+                    }) {
                         Icon(imageVector = Icons.Default.Add, contentDescription = "Agregar")
                     }
                 }
@@ -69,11 +75,11 @@ fun HomeView(navController: NavController, notesVM: NotesViewModel){
             val searchText by notesVM.searchText.collectAsState()
             val currentCategory by notesVM.filterCategory.collectAsState()
 
-            // Barra de Búsqueda
+            // Barra de búsqueda
             OutlinedTextField(
                 value = searchText,
                 onValueChange = { notesVM.onSearchTextChange(it) },
-                label = { Text("Buscar...") },
+                label = { Text("Buscar tarea") },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp),
@@ -81,7 +87,7 @@ fun HomeView(navController: NavController, notesVM: NotesViewModel){
                 leadingIcon = { Icon(Icons.Default.Search, "") }
             )
 
-            // Filtros (Chips)
+            // Filtros
             val categories = listOf("Todas", "Trabajo", "Personal", "Estudio", "Ideas", "Otros")
             LazyRow(
                 modifier = Modifier
@@ -100,9 +106,9 @@ fun HomeView(navController: NavController, notesVM: NotesViewModel){
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // --- AQUÍ ESTÁ EL CAMBIO A GRID ---
+            // --- CAMBIO A GRID DE 2 COLUMNAS ---
             LazyVerticalGrid(
-                columns = GridCells.Fixed(2), // 2 Columnas
+                columns = GridCells.Fixed(2),
                 contentPadding = PaddingValues(8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
