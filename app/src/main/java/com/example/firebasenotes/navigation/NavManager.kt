@@ -8,25 +8,29 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.firebasenotes.viewModels.LoginViewModel
 import com.example.firebasenotes.viewModels.NotesViewModel
-import com.example.firebasenotes.views.login.BlankView
 import com.example.firebasenotes.views.notes.HomeView
 import com.example.firebasenotes.views.login.TabsView
 import com.example.firebasenotes.views.notes.AddNoteView
 import com.example.firebasenotes.views.notes.EditNoteView
+import com.example.firebasenotes.views.login.SplashScreen
 
 @Composable
 fun NavManager(loginVM: LoginViewModel, notesVM: NotesViewModel){
     val navController = rememberNavController()
-    NavHost(navController = navController, startDestination = "Blank" ){
-        composable("Blank"){
-            BlankView(navController)
+    // CAMBIO: startDestination es Splash
+    NavHost(navController = navController, startDestination = "Splash" ){
+
+        composable("Splash"){
+            SplashScreen(navController)
         }
+
         composable("Login"){
             TabsView(navController, loginVM)
         }
         composable("Home"){
             HomeView(navController, notesVM)
         }
+        // ... (tus otras rutas AddNoteView, EditNoteView igual que antes)
         composable("AddNoteView"){
             AddNoteView(navController, notesVM)
         }

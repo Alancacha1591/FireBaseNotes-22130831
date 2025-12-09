@@ -5,5 +5,8 @@ data class NotesState(
     val title: String = "",
     val note: String = "",
     val date: String = "",
-    val idDoc: String = ""
+    val idDoc: String = "",
+    val category: String = "General",
+    val dueDate: String = ""
+    // Eliminado: imageUrl
 )

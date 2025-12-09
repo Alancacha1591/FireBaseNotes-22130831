@@ -48,11 +48,12 @@ android {
 }
 
 dependencies {
-
+    implementation "io.coil-kt:coil-compose:2.4.0"
+    implementation "androidx.compose.material:material-icons-extended"
     implementation(platform("com.google.firebase:firebase-bom:32.2.0"))
     implementation 'com.google.firebase:firebase-auth-ktx'
     implementation 'com.google.firebase:firebase-firestore-ktx'
-
+    implementation("com.google.firebase:firebase-storage-ktx")
     def nav_version = "2.5.3"
     implementation("androidx.navigation:navigation-compose:$nav_version")
 
